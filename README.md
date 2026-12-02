@@ -46,6 +46,9 @@ And then execute:
     end
     ```
 
+    Declare multiple group blocks as siblings inside `Yabeda.configure`. Nesting a group block raises
+    `Yabeda::ConfigurationError`.
+
  2. After your application was initialized and all metrics was declared, you need to apply Yabeda configuration:
 
     ```ruby
