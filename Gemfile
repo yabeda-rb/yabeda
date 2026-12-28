@@ -8,7 +8,7 @@ git_source(:github) { |repo_name| "https://github.com/#{repo_name}" }
 gemspec
 
 group :development, :test do
-  gem "rake", "~> 12.0"
+  gem "rake", "~> 13.0"
   gem "rspec", "~> 3.0"
   gem "yard"
   gem "yard-dry-initializer"
