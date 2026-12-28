@@ -22,6 +22,10 @@ RSpec.describe Yabeda::Counter do
     expect { counter.increment }.to change { counter.get({}) || 0 }.by(1)
   end
 
+  it "increments by the given value when called without tags" do
+    expect { counter.increment(by: 5) }.to change { counter.get({}) || 0 }.by(5)
+  end
+
   it "execute perform_counter_increment!" do
     increment_counter
     expect(adapter).to have_received(:perform_counter_increment!).with(counter, tags, metric_value)

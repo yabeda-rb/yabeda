@@ -25,7 +25,7 @@ module Yabeda
         [EMPTY_TAGS, 1]
       when 1 # increment(by: 5) or increment(tags)
         if args[0].key?(:by)
-          [EMPTY_TAGS, args.fetch(:by)]
+          [EMPTY_TAGS, args[0].fetch(:by)]
         else
           [args[0], 1]
         end
