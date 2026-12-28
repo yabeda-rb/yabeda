@@ -55,6 +55,32 @@ RSpec.describe Yabeda::DSL::ClassMethods do
         expect(Yabeda.group1.test_gauge).to be_a(Yabeda::Gauge)
       end
     end
+
+    context "with nested blocks" do
+      it "rejects the inner group and clears the outer scope when configuration fails" do
+        Yabeda.configure do
+          group :outer do
+            group(:inner) { gauge(:nested_gauge) }
+          end
+        end
+
+        expect { Yabeda.configure! }.to raise_error(Yabeda::ConfigurationError, "Metric groups cannot be nested")
+        expect(Yabeda.groups).not_to have_key(:inner)
+        expect(Yabeda.metrics).not_to have_key("inner_nested_gauge")
+        expect(Yabeda.gauge(:ungrouped).group).to be_nil
+      end
+
+      it "keeps the outer scope when the nested error is rescued inside it" do
+        Yabeda.group :outer do
+          expect do
+            Yabeda.group(:inner) { Yabeda.gauge(:nested_gauge) }
+          end.to raise_error(Yabeda::ConfigurationError, "Metric groups cannot be nested")
+          Yabeda.gauge(:outer_gauge)
+        end
+
+        expect(Yabeda.metrics.keys).to contain_exactly("outer_outer_gauge")
+      end
+    end
   end
 
   describe ".counter" do

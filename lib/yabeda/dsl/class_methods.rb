@@ -31,12 +31,17 @@ module Yabeda
       # On most adapters it is only adds prefix to the metric name but on some
       # (like NewRelic) it is treated individually and has a special meaning.
       def group(group_name)
+        raise ConfigurationError, "Metric groups cannot be nested" if block_given? && @group_block_active
+
         @group = group_name
         Yabeda.groups[@group] ||= Yabeda::Group.new(@group)
         return unless block_given?
 
+        @group_block_active = opened_group_block = true
         yield
-        @group = nil
+        nil
+      ensure
+        @group = @group_block_active = nil if opened_group_block
       end
 
       # Register a growing-only counter
