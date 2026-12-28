@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+### Changed
+
+- Minimum supported Ruby version is now 2.5. [@Envek]
+
 ### Fixed
 
 - `increment(by: 5)` and `decrement(by: 5)` without tags raising `TypeError`.
