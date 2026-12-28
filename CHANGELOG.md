@@ -5,15 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.17.0 - 2026-12-28
 
 ### Changed
 
 - Minimum supported Ruby version is now 2.5. [@Envek]
+- **BREAKING:** Raise `Yabeda::ConfigurationError` on any `group` call inside a `group` block instead of silently registering subsequent metrics in a wrong group. [@Boulea7][] in [#53](https://github.com/yabeda-rb/yabeda/pull/53) and [@Envek]
 
 ### Fixed
 
-- `increment(by: 5)` and `decrement(by: 5)` without tags raising `TypeError`.
+- `increment(by: 5)` and `decrement(by: 5)` without tags raising `TypeError`. [@vikashagarwal][] in [#54](https://github.com/yabeda-rb/yabeda/pull/54)
+- **BREAKING:** Restore previously set group after a `group` block, so metrics declared after it don't silently become global. Such metrics will change their exported names. [@Envek]
+- Current group leaking into later unrelated `configure` blocks when a configuration block raises an error. [@Envek]
 
 ## 0.16.0 - 2026-03-12
 
@@ -256,3 +259,5 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 [@killondark]: https://github.com/killondark "Alexander Marychev"
 [@cconstantine-onesignal]: https://github.com/cconstantine-onesignal "Chris Constantine"
 [@sobrinho]: https://github.com/sobrinho "Gabriel Sobrinho"
+[@Boulea7]: https://github.com/Boulea7 "Langning Zhang"
+[@vikashagarwal]: https://github.com/vikashagarwal "Vikash Agarwal"
