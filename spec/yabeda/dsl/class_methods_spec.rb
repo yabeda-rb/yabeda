@@ -80,6 +80,57 @@ RSpec.describe Yabeda::DSL::ClassMethods do
 
         expect(Yabeda.metrics.keys).to contain_exactly("outer_outer_gauge")
       end
+
+      it "rejects a blockless group inside a group block" do
+        Yabeda.configure do
+          group :outer do
+            group :inner
+            gauge :nested_gauge
+          end
+        end
+
+        expect { Yabeda.configure! }.to raise_error(Yabeda::ConfigurationError, "Metric groups cannot be nested")
+        expect(Yabeda.groups).not_to have_key(:inner)
+        expect(Yabeda.metrics).to be_empty
+      end
+    end
+
+    context "with sibling groups" do
+      it "restores the previous group after a group block only" do
+        Yabeda.configure do
+          group :first
+          gauge :a
+          group(:second) { gauge :b }
+          gauge :c
+          group :third
+          gauge :d
+        end
+        Yabeda.configure!
+
+        expect(Yabeda.metrics.keys).to contain_exactly("first_a", "second_b", "first_c", "third_d")
+      end
+
+      it "doesn't leak the group from a block failed during configure!" do
+        Yabeda.configure do
+          group :failed
+          raise "boom"
+        end
+
+        expect { Yabeda.configure! }.to raise_error("boom")
+        expect(Yabeda.gauge(:ungrouped).group).to be_nil
+      end
+
+      it "doesn't leak the group from a configure block failed after configure!" do
+        Yabeda.configure!
+
+        expect do
+          Yabeda.configure do
+            group :failed
+            raise "boom"
+          end
+        end.to raise_error("boom")
+        expect(Yabeda.gauge(:ungrouped).group).to be_nil
+      end
     end
   end
 

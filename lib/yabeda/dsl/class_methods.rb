@@ -18,6 +18,7 @@ module Yabeda
       def configure(&block)
         Yabeda.configurators.push([@group, block])
         class_exec(&block) if Yabeda.configured?
+      ensure
         @group = nil
       end
 
@@ -30,18 +31,22 @@ module Yabeda
       # +configure+ block.
       # On most adapters it is only adds prefix to the metric name but on some
       # (like NewRelic) it is treated individually and has a special meaning.
-      def group(group_name)
-        raise ConfigurationError, "Metric groups cannot be nested" if block_given? && @group_block_active
+      # Block form restores the previous group on exit and can't contain other groups.
+      def group(group_name) # rubocop:disable Metrics/MethodLength
+        raise ConfigurationError, "Metric groups cannot be nested" if @inside_group_block
 
+        previous_group = @group
         @group = group_name
         Yabeda.groups[@group] ||= Yabeda::Group.new(@group)
         return unless block_given?
 
-        @group_block_active = opened_group_block = true
-        yield
-        nil
-      ensure
-        @group = @group_block_active = nil if opened_group_block
+        begin
+          @inside_group_block = true
+          yield
+        ensure
+          @inside_group_block = false
+          @group = previous_group
+        end
       end
 
       # Register a growing-only counter
